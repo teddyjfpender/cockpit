@@ -186,3 +186,15 @@ func TestANewConnectionReadsEverythingAgain(t *testing.T) {
 		t.Errorf("err %v, loading %v", d.Err, d.runs.Loading)
 	}
 }
+
+// On Windows an event and a question may carry the same time.
+func TestAnEventBeatsAnAnswerOfTheSameMoment(t *testing.T) {
+	d := fresh(t, &starter{give: &stub{live: true}})
+	now := time.Now()
+	d.runs.Val = []model.Run{{ID: "r", State: model.Working}, {ID: "new", State: model.Working}}
+	d.news = map[string]time.Time{"r": now, "new": now}
+	rs := d.mendRuns([]model.Run{{ID: "r"}}, now)
+	if len(rs) != 2 || rs[0].State != model.Working || rs[1].State != model.Working {
+		t.Errorf("got %+v", rs)
+	}
+}

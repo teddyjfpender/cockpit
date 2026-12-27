@@ -64,7 +64,8 @@ func (d *Depot) readRuns() tea.Cmd {
 	return fetch(d, &d.runs, 10*time.Minute, func(ctx context.Context, r port.Runner) ([]model.Run, error) { return r.Runs(ctx) }, d.mendRuns)
 }
 
-// mendRuns keeps what events have told since the list was asked for. It also keeps why a
+// mendRuns keeps what events have told since the list was asked for, or at the same moment:
+// some clocks tick coarsely. It also keeps why a
 // run failed: the list only knows that nothing goes on.
 func (d *Depot) mendRuns(rs []model.Run, left time.Time) []model.Run {
 	rs = slices.Clone(rs)
@@ -73,14 +74,14 @@ func (d *Depot) mendRuns(rs []model.Run, left time.Time) []model.Run {
 		if was == nil {
 			continue
 		}
-		if d.news[was.ID].After(left) {
+		if !d.news[was.ID].Before(left) {
 			rs[i] = *was
 		} else if was.State == model.Failed && rs[i].State == model.Idle && !rs[i].Changed.After(was.Changed) {
 			rs[i].State, rs[i].Why = was.State, was.Why
 		}
 	}
 	for _, r := range d.runs.Val {
-		if d.news[r.ID].After(left) && !slices.ContainsFunc(rs, func(x model.Run) bool { return x.ID == r.ID }) {
+		if !d.news[r.ID].Before(left) && !slices.ContainsFunc(rs, func(x model.Run) bool { return x.ID == r.ID }) {
 			rs = append(rs, r)
 		}
 	}
@@ -154,11 +155,11 @@ func (d *Depot) wantAsks() tea.Cmd {
 		return loaded{gen, func() tea.Cmd {
 			// What isn't waiting any more goes, unless an event has told of it since.
 			d.asks = slices.DeleteFunc(d.asks, func(x model.Ask) bool {
-				return !d.news[x.ID].After(left) && !slices.ContainsFunc(as, func(a model.Ask) bool { return a.ID == x.ID })
+				return d.news[x.ID].Before(left) && !slices.ContainsFunc(as, func(a model.Ask) bool { return a.ID == x.ID })
 			})
 			cmds := make([]tea.Cmd, 0, len(as))
 			for _, a := range as {
-				if !d.news[a.ID].After(left) {
+				if d.news[a.ID].Before(left) {
 					cmds = append(cmds, d.asked(a))
 				}
 			}
