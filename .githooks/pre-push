@@ -1,0 +1,3 @@
+#!/bin/sh
+# What CI will run, before it runs there.
+exec make check

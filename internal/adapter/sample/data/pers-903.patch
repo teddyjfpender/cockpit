@@ -1,0 +1,55 @@
+diff --git a/domains/state/mc-db/src/application/journal.rs b/domains/state/mc-db/src/application/journal.rs
+index 5b1e2aa..e0cc4f7 100644
+--- a/domains/state/mc-db/src/application/journal.rs
++++ b/domains/state/mc-db/src/application/journal.rs
+@@ -18,22 +18,34 @@ use crate::application::{Decision, Phase};
+ #[derive(Debug, Clone, PartialEq, Eq, Encode, Decode)]
+ pub struct Intent {
+     pub height: BlockNumber,
+     pub decision: DecisionId,
++    /// Digest of the input as it was staged. Recovery refuses any other bytes.
++    pub staged: StagedDigest,
+     pub phase: Phase,
+ }
+ 
+ impl Journal {
+     /// Reserve the height. After this returns, only the same decision can be applied there.
+-    pub fn begin(&self, height: BlockNumber, decision: DecisionId) -> Result<Reserved, JournalError> {
+-        if let Some(pending) = self.pending()? {
+-            return Err(JournalError::Busy(pending.height));
++    pub fn begin(&self, staged: &StagedInput) -> Result<Reserved, JournalError> {
++        match self.pending()? {
++            Some(pending) if pending.names(staged) => return Ok(Reserved::resumed(pending)),
++            Some(pending) => return Err(JournalError::Busy(pending.height)),
++            None => {}
+         }
+-        let intent = Intent { height, decision, phase: Phase::Applying };
++        let intent = Intent {
++            height: staged.height(),
++            decision: staged.decision(),
++            staged: staged.digest(),
++            phase: Phase::Applying,
++        };
+         self.write_synced(&intent)?;
+         Ok(Reserved::new(intent))
+     }
+ }
+diff --git a/domains/state/mc-db/src/application/recover.rs b/domains/state/mc-db/src/application/recover.rs
+index 0aa91c3..41de88b 100644
+--- a/domains/state/mc-db/src/application/recover.rs
++++ b/domains/state/mc-db/src/application/recover.rs
+@@ -41,8 +41,14 @@ pub fn recover(db: &Db) -> Result<Recovery, RecoveryError> {
+     let Some(intent) = db.journal().pending()? else {
+         return Ok(Recovery::Clean);
+     };
+     let input = db.staging().load(intent.height)?.ok_or(RecoveryError::MissingInput)?;
+-    apply(db, intent, input)
++    if input.digest() != intent.staged {
++        return Err(RecoveryError::ForeignInput {
++            height: intent.height,
++            expected: intent.staged,
++            found: input.digest(),
++        });
++    }
++    apply(db, intent, input).map(Recovery::Completed)
+ }

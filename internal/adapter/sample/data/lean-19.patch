@@ -1,0 +1,19 @@
+diff --git a/Cairo/Step.lean b/Cairo/Step.lean
+index 12ab001..34cd002 100644
+--- a/Cairo/Step.lean
++++ b/Cairo/Step.lean
+@@ -101,15 +101,13 @@ inductive Step (code : Casm) : State → State → Prop
+ 
+ /-- One state has at most one successor. -/
+ theorem step_deterministic {code : Casm} {s t u : State}
+     (ht : Step code s t) (hu : Step code s u) : t = u := by
+-  classical
+-  by_cases h : s.halted
+-  · exact absurd ht (halted_no_step h)
+-  · obtain ⟨f, hf⟩ := Classical.choose_spec (exists_step h)
+-    rw [hf ht, hf hu]
++  have a := step_complete ht
++  have b := step_complete hu
++  exact Option.some.inj (a.symm.trans b)
+ 
+ #print axioms step_deterministic

@@ -1,0 +1,109 @@
+version: "2"
+run:
+  timeout: 5m
+linters:
+  default: none
+  enable:
+    - bodyclose
+    - contextcheck
+    - copyloopvar
+    - cyclop
+    - depguard
+    - dupword
+    - durationcheck
+    - errcheck
+    - errname
+    - errorlint
+    - exhaustive
+    - fatcontext
+    - forbidigo
+    - gochecknoinits
+    - gocritic
+    - godot
+    - gosec
+    - govet
+    - ineffassign
+    - intrange
+    - makezero
+    - misspell
+    - modernize
+    - nakedret
+    - nilerr
+    - noctx
+    - nolintlint
+    - perfsprint
+    - prealloc
+    - predeclared
+    - revive
+    - staticcheck
+    - testifylint
+    - unconvert
+    - unparam
+    - unused
+    - usestdlibvars
+    - wastedassign
+    - whitespace
+    - wrapcheck
+  settings:
+    cyclop:
+      max-complexity: 32
+    exhaustive:
+      default-signifies-exhaustive: true
+    forbidigo:
+      forbid:
+        - pattern: ^(fmt\.Print.*|print|println)$
+          msg: the screen belongs to the cockpit; write to the log, or return an error
+    gosec:
+      excludes:
+        - G115 # number conversions: colours and cells are clamped where they are made
+        - G404 # math/rand: the simulator wants a seed, not secrets
+    govet:
+      enable-all: true
+      disable: [fieldalignment, shadow]
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    revive:
+      rules:
+        - name: exported
+        - name: package-comments
+        - name: blank-imports
+        - name: context-as-argument
+        - name: error-naming
+        - name: error-return
+        - name: indent-error-flow
+        - name: receiver-naming
+        - name: superfluous-else
+        - name: unreachable-code
+        - name: unused-parameter
+    wrapcheck:
+      ignore-package-globs:
+        - github.com/teddyjfpender/cockpit/*
+    # The layers. test/arch checks the same rules in more detail, and without this tool.
+    depguard:
+      rules:
+        domain:
+          files: ["**/internal/domain/**"]
+          deny:
+            - {pkg: charm.land, desc: the domain knows nothing about the screen}
+            - {pkg: github.com/charmbracelet, desc: the domain knows nothing about the screen}
+            - {pkg: net/http, desc: the domain does no input or output}
+        ui:
+          files: ["**/internal/ui/**"]
+          deny:
+            - {pkg: github.com/teddyjfpender/cockpit/internal/adapter, desc: the UI sees ports only}
+            - {pkg: net/http, desc: the UI sees ports only}
+            - {pkg: os, desc: the UI sees ports only}
+  exclusions:
+    presets: [std-error-handling]
+    rules:
+      - path: _test\.go|^test/|^tools/
+        linters: [cyclop, forbidigo, gosec, noctx, wrapcheck, errcheck, prealloc, perfsprint]
+formatters:
+  enable: [gofumpt, goimports]
+  settings:
+    goimports:
+      local-prefixes: [github.com/teddyjfpender/cockpit]
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

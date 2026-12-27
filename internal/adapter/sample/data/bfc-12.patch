@@ -1,0 +1,27 @@
+diff --git a/src/price.c b/src/price.c
+index 0000001..0000002 100644
+--- a/src/price.c
++++ b/src/price.c
+@@ -9,13 +9,23 @@
+ 
+ #include "price.h"
+ 
++static const struct { const char *name; size_t at; } required[] = {
++    {"step_l1_gas", offsetof(BfcRules, step_l1_gas)},
++    {"blake_gas", offsetof(BfcRules, blake_gas)},
++    {"os_blob_felt", offsetof(BfcRules, os_blob_felt)},
++};
++
+-int bfc_rules_check(const BfcRules *rules)
++int bfc_rules_check(const BfcRules *rules, const char **missing)
+ {
+-    if (rules->step_l1_gas == 0)
+-        return BFC_BAD_REQUEST;
++    size_t i;
++    for (i = 0; i < sizeof required / sizeof *required; i++)
++        if (!price_given(rules, required[i].at)) {
++            *missing = required[i].name;
++            return BFC_BAD_REQUEST;
++        }
+     return BFC_OK;
+ }

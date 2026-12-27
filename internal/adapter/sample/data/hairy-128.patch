@@ -1,0 +1,63 @@
+diff --git a/hs/src/Lower/Match.hs b/hs/src/Lower/Match.hs
+index 1c0de55..9ffab01 100644
+--- a/hs/src/Lower/Match.hs
++++ b/hs/src/Lower/Match.hs
+@@ -52,14 +52,20 @@ data Arm = Arm
+ -- | Lower a match on an enum. Small matches become a chain of jumps.
+ lowerMatch :: Var -> [Arm] -> Lower Block
+ lowerMatch scrutinee arms
+-  | length arms <= 2 = chain scrutinee arms
+-  | length arms <= 16 = table scrutinee arms
+-  | otherwise = refuse (TooManyVariants (length arms))
++  | length arms <= 2 = chain scrutinee arms
++  | otherwise = do
++      body <- table scrutinee arms
++      certify (TableCert (tableBase body) (map armLabel arms))
++      pure body
+ 
+ table :: Var -> [Arm] -> Lower Block
+ table scrutinee arms = do
+   base <- freshLabel
+   entries <- traverse lowerArm arms
+   emit (JumpRel (scale 2 scrutinee) base)
+   pure (Block base entries)
++  where
++    -- Each entry is one two-felt jump, so the index is doubled.
++    scale :: Int -> Var -> Expr
++    scale k v = Mul (Const k) (Ref v)
+diff --git a/checker/HC/Table.lean b/checker/HC/Table.lean
+new file mode 100644
+index 0000000..77ac31f
+--- /dev/null
++++ b/checker/HC/Table.lean
+@@ -0,0 +1,31 @@
++import HC.Certificate
++
++namespace HC
++
++/-- A certificate that a jump table sends every index to its own arm. -/
++structure TableCert where
++  base : Nat
++  arms : Array Label
++  deriving Repr
++
++/-- The table is sound if each entry is a jump to the arm that Sierra names. -/
++def TableCert.valid (c : TableCert) (code : Casm) : Prop :=
++  ∀ i : Fin c.arms.size, code.jumpAt (c.base + 2 * i) = some c.arms[i]
++
++instance (c : TableCert) (code : Casm) : Decidable (c.valid code) :=
++  inferInstanceAs (Decidable (∀ _ : Fin _, _))
++
++theorem table_sound (c : TableCert) (code : Casm) (h : c.valid code)
++    (i : Nat) (hi : i < c.arms.size) (s : State) (hs : s.pc = c.base + 2 * i) :
++    (step code s).pc = code.addressOf (c.arms[i]'hi) := by
++  have entry := h ⟨i, hi⟩
++  simp only [step, hs, entry]
++  rfl
++
++/-- An index computed from a variant can't leave the table. -/
++theorem index_in_range (c : TableCert) (v : Variant) (hv : v.tag < c.arms.size) :
++    c.base + 2 * v.tag < c.base + 2 * c.arms.size := by
++  omega
++
++end HC

@@ -1,0 +1,97 @@
+diff --git a/src/plan.c b/src/plan.c
+index 3f1c9d2..8a77e01 100644
+--- a/src/plan.c
++++ b/src/plan.c
+@@ -88,9 +88,29 @@ static int plan_target(const Plan *plan, uint32_t pc)
+     return plan->target[pc >> 5] >> (pc & 31) & 1;
+ }
+ 
++/* Two assert-equals may run as one step if nothing can enter between them and neither
++ * reads what the other writes. */
++static int plan_pair(const Plan *plan, uint32_t pc)
++{
++    const Slot *a = &plan->slot[pc], *b = &plan->slot[pc + a->size];
++    if (a->op != OP_ASSERT_EQ || b->op != OP_ASSERT_EQ)
++        return 0;
++    if (a->size != 1 || b->size != 1 || plan_target(plan, pc + 1))
++        return 0;
++    return a->dst != b->op0 && a->dst != b->op1;
++}
++
+ static void plan_fuse(Plan *plan)
+ {
+     uint32_t pc;
+-    for (pc = 0; pc < plan->count; pc += plan->slot[pc].size)
+-        plan->slot[pc].fused = plan_add_jump(plan, pc);
++    for (pc = 0; pc < plan->count; pc += plan->slot[pc].size) {
++        if (plan_add_jump(plan, pc)) {
++            plan->slot[pc].fused = FUSE_ADD_JUMP;
++        } else if (pc + 1 < plan->count && plan_pair(plan, pc)) {
++            plan->slot[pc].fused = FUSE_ASSERT_PAIR;
++            pc += 1; /* the second half is never fused again */
++        } else {
++            plan->slot[pc].fused = FUSE_NONE;
++        }
++    }
+ }
+diff --git a/src/class_loop.h b/src/class_loop.h
+index 91ab0f4..c02d1be 100644
+--- a/src/class_loop.h
++++ b/src/class_loop.h
+@@ -214,11 +214,26 @@ next:
+         NEXT(slot->size);
+ 
+     case FUSE_ADD_JUMP:
+-        if (!store_add(frame, slot, &ap))
++        if (UNLIKELY(!store_add(frame, slot, &ap)))
+             goto slow;
+         pc = slot->jump;
+         steps += 2;
+         NEXT(0);
++
++    case FUSE_ASSERT_PAIR: {
++        const Slot *second = slot + 1;
++        Felt *lo = frame + min_offset(slot, second);
++        if (UNLIKELY(!window_holds(&window, lo, PAIR_REACH)))
++            goto slow;
++        if (UNLIKELY(!assert_equal(frame, slot)))
++            goto slow;
++        if (UNLIKELY(!assert_equal(frame, second))) {
++            pc += 1; /* report the half that failed, as the reference does */
++            goto slow;
++        }
++        steps += 2;
++        NEXT(2);
++    }
+     }
+ 
+ slow:
+diff --git a/tests/plan.c b/tests/plan.c
+index 77e0b1a..5d9c3f8 100644
+--- a/tests/plan.c
++++ b/tests/plan.c
+@@ -140,6 +140,20 @@ static void add_jump_is_fused(void)
+     CHECK(plan.slot[4].fused == FUSE_ADD_JUMP);
+ }
+ 
++static void a_pair_with_a_target_inside_is_not_fused(void)
++{
++    Plan plan = plan_of(pair_with_target);
++    CHECK(plan.slot[0].fused == FUSE_NONE);
++    CHECK(plan.slot[1].fused == FUSE_NONE);
++}
++
++static void a_failing_second_half_reports_its_own_pc(void)
++{
++    CvmReceipt receipt = run(pair_second_fails);
++    CHECK(receipt.status == CVM_REVERTED);
++    CHECK(receipt.pc == 1);
++}
++
+ int main(void)
+ {
+     add_jump_is_fused();
++    a_pair_with_a_target_inside_is_not_fused();
++    a_failing_second_half_reports_its_own_pc();
+     return failures;
+ }

@@ -1,0 +1,4106 @@
+{
+ "Lines": [
+  {
+   "ID": "compile",
+   "Name": "Compile",
+   "Color": "overground",
+   "Summary": "Cairo source to CASM through Sierra, with every step open to inspection."
+  },
+  {
+   "ID": "verify",
+   "Name": "Verify",
+   "Color": "waterloo",
+   "Summary": "Certificates and reference semantics: what makes a result believable without trusting the tool that made it."
+  },
+  {
+   "ID": "loop",
+   "Name": "Improvement loop",
+   "Color": "lioness",
+   "Summary": "Measure, propose, patch, prove, judge, merge, and measure again. The line that closes around the whole stack."
+  },
+  {
+   "ID": "client",
+   "Name": "Client",
+   "Color": "windrush",
+   "Summary": "A user's intent, encoded, signed and sent; and answers checked on the way back."
+  }
+ ],
+ "Stations": [
+  {
+   "ID": "hc.source",
+   "Name": "Cairo source",
+   "Repo": "hairy-cairo",
+   "Port": true
+  },
+  {
+   "ID": "hc.frontend",
+   "Name": "Front end",
+   "Repo": "hairy-cairo",
+   "Invariant": "A program is either lowered to Sierra as the language defines or refused by name; it is never guessed at.",
+   "Guarantees": [
+    "Every refusal names the construct it stopped at."
+   ],
+   "Assumptions": [
+    "The input is Cairo 2.22.0."
+   ],
+   "Paths": [
+    "hs/"
+   ],
+   "Evidence": [
+    {
+     "Status": "runtime-observed",
+     "Title": "Conformance programs, with and without gas"
+    }
+   ]
+  },
+  {
+   "ID": "hc.sierra",
+   "Name": "Sierra",
+   "Repo": "hairy-cairo",
+   "Invariant": "Sierra is the one form that both the optimiser and the checker read; nothing downstream looks at the source again.",
+   "Guarantees": [
+    "A program has one canonical Sierra."
+   ],
+   "Paths": [
+    "libfuncs/"
+   ],
+   "Evidence": [
+    {
+     "Status": "source-inspected",
+     "Title": "Library function table"
+    }
+   ]
+  },
+  {
+   "ID": "hc.optimise",
+   "Name": "Optimiser",
+   "Repo": "hairy-cairo",
+   "Invariant": "An optimised program may replace the original only if every finished call gives the same result.",
+   "Guarantees": [
+    "The optimiser is untrusted: a wrong rewrite is rejected later, not believed."
+   ],
+   "Assumptions": [
+    "Gas is compared by the judge, not here."
+   ],
+   "Paths": [
+    "rs/optimizer/",
+    "bench/"
+   ],
+   "Evidence": [
+    {
+     "Status": "runtime-observed",
+     "Title": "Optimised classes compared with their originals"
+    }
+   ]
+  },
+  {
+   "ID": "hc.casm",
+   "Name": "CASM backend",
+   "Repo": "hairy-cairo",
+   "Invariant": "Each Sierra statement becomes CASM together with the evidence that the two agree.",
+   "Guarantees": [
+    "No CASM leaves without its certificate."
+   ],
+   "Paths": [
+    "rs/"
+   ],
+   "Evidence": [
+    {
+     "Status": "build-validated",
+     "Title": "Backend tests"
+    }
+   ]
+  },
+  {
+   "ID": "hc.certify",
+   "Name": "Certificate",
+   "Repo": "hairy-cairo",
+   "Invariant": "A certificate binds exactly one CASM to exactly one Sierra, by hash.",
+   "Guarantees": [
+    "Changing one felt of either breaks it."
+   ],
+   "Assumptions": [
+    "Hashes do not collide."
+   ],
+   "Paths": [
+    "checker/",
+    "spec/"
+   ],
+   "Evidence": [
+    {
+     "Status": "runtime-observed",
+     "Title": "hc certify over the example contracts"
+    }
+   ]
+  },
+  {
+   "ID": "hc.parse",
+   "Name": "Parse and resolve",
+   "Repo": "hairy-cairo",
+   "Invariant": "Every name in the program resolves to one definition.",
+   "Guarantees": [
+    "Spans survive to the report."
+   ],
+   "Paths": [
+    "hs/src/Parse/"
+   ],
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "hc.types",
+   "Name": "Types and traits",
+   "Repo": "hairy-cairo",
+   "Invariant": "Every expression has one type, and every trait call one implementation.",
+   "Guarantees": [
+    "No implicit conversion."
+   ],
+   "Paths": [
+    "hs/src/Type/"
+   ],
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "hc.lower",
+   "Name": "Lowering",
+   "Repo": "hairy-cairo",
+   "Invariant": "Evaluation order and panics are explicit after lowering.",
+   "Guarantees": [
+    "Loops are recursion from here on."
+   ],
+   "Paths": [
+    "hs/src/Lower/"
+   ],
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "hc.report",
+   "Name": "Report",
+   "Repo": "hairy-cairo",
+   "Invariant": "The report says what is proved, what the proof assumes, and what it does not cover.",
+   "Guarantees": [
+    "A missing claim is printed as missing."
+   ],
+   "Paths": [
+    "docs/"
+   ],
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "hc.refused",
+   "Name": "Refused by name",
+   "Repo": "hairy-cairo",
+   "Port": true
+  },
+  {
+   "ID": "lean.semantics",
+   "Name": "Step semantics",
+   "Repo": "cairo-vm-lean",
+   "Invariant": "One Cairo step has one meaning: a relation between two machine states, defined once.",
+   "Guarantees": [
+    "Every other engine is compared with this one."
+   ],
+   "Assumptions": [
+    "The specification was read correctly."
+   ],
+   "Today": "There is no cairo-vm-lean repository yet. The Lean model lives in cairo-vm-c under formal/.",
+   "Evidence": [
+    {
+     "Status": "source-inspected",
+     "Title": "Lean definitions under cairo-vm-c/formal"
+    }
+   ]
+  },
+  {
+   "ID": "lean.checker",
+   "Name": "Certificate check",
+   "Repo": "cairo-vm-lean",
+   "Invariant": "The validator accepts a certificate only if the CASM's runs are runs the Sierra allows.",
+   "Guarantees": [
+    "Accepting is proved sound; refusing costs nothing but time."
+   ],
+   "Assumptions": [
+    "The compiled checker matches the proved one."
+   ],
+   "Today": "There is no cairo-vm-lean repository yet. The Lean model lives in cairo-vm-c under formal/.",
+   "Evidence": [
+    {
+     "Status": "source-inspected",
+     "Title": "Soundness theorem of the validator"
+    }
+   ]
+  },
+  {
+   "ID": "lean.refine",
+   "Name": "Refinement",
+   "Repo": "cairo-vm-lean",
+   "Invariant": "Whatever the C engine returns, the reference relation allows.",
+   "Guarantees": [
+    "A disagreement comes with the first differing step."
+   ],
+   "Today": "There is no cairo-vm-lean repository yet. The Lean model lives in cairo-vm-c under formal/.",
+   "Evidence": [
+    {
+     "Status": "planned",
+     "Title": "Refinement proof of the whole loop"
+    },
+    {
+     "Status": "runtime-observed",
+     "Title": "Differential traces against the C engine"
+    }
+   ]
+  },
+  {
+   "ID": "lean.memory",
+   "Name": "Write-once memory",
+   "Repo": "cairo-vm-lean",
+   "Invariant": "A cell holds at most one value for the whole run.",
+   "Guarantees": [
+    "Order of writes can't be observed."
+   ],
+   "Today": "There is no cairo-vm-lean repository yet. The Lean model lives in cairo-vm-c under formal/.",
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "lean.builtins",
+   "Name": "Builtin relations",
+   "Repo": "cairo-vm-lean",
+   "Invariant": "Each builtin is a relation over its cells, independent of how it is computed.",
+   "Guarantees": [
+    "Holes are visible."
+   ],
+   "Today": "There is no cairo-vm-lean repository yet. The Lean model lives in cairo-vm-c under formal/.",
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "lean.axioms",
+   "Name": "Axiom audit",
+   "Repo": "cairo-vm-lean",
+   "Invariant": "No theorem depends on an axiom outside the published list.",
+   "Guarantees": [
+    "sorry fails the build."
+   ],
+   "Today": "There is no cairo-vm-lean repository yet. The Lean model lives in cairo-vm-c under formal/.",
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "lean.p.cert",
+   "Name": "Certificate in",
+   "Repo": "cairo-vm-lean",
+   "Port": true
+  },
+  {
+   "ID": "lean.p.trace",
+   "Name": "Trace from C",
+   "Repo": "cairo-vm-lean",
+   "Port": true
+  },
+  {
+   "ID": "lean.p.verdict",
+   "Name": "Verdict",
+   "Repo": "cairo-vm-lean",
+   "Port": true
+  },
+  {
+   "ID": "vm.load",
+   "Name": "Class loading",
+   "Repo": "cairo-vm-c",
+   "Invariant": "A class is checked and compiled once; after that it never changes and any number of threads may share it.",
+   "Guarantees": [
+    "A malformed class is refused before it runs."
+   ],
+   "Assumptions": [
+    "The class hash was checked by the caller."
+   ],
+   "Paths": [
+    "src/decode.c",
+    "src/cache.c",
+    "src/plan.c"
+   ],
+   "Evidence": [
+    {
+     "Status": "runtime-observed",
+     "Title": "Every hint of a deployed class loads"
+    }
+   ]
+  },
+  {
+   "ID": "vm.step",
+   "Name": "Instruction loop",
+   "Repo": "cairo-vm-c",
+   "Invariant": "Each instruction moves pc, ap and fp exactly as the reference semantics allow.",
+   "Guarantees": [
+    "The same call gives the same receipt on every machine."
+   ],
+   "Paths": [
+    "src/cpu.c",
+    "src/class_loop.h",
+    "src/opcode.c",
+    "src/runner.c"
+   ],
+   "Evidence": [
+    {
+     "Status": "runtime-observed",
+     "Title": "Archived mainnet blocks replayed with equal receipts"
+    },
+    {
+     "Status": "runtime-observed",
+     "Title": "Fuzzed alone and against the Rust VM"
+    }
+   ]
+  },
+  {
+   "ID": "vm.host",
+   "Name": "Syscalls",
+   "Repo": "cairo-vm-c",
+   "Invariant": "Every answer from outside goes through one table of host functions, and a missing answer is an error rather than a zero.",
+   "Guarantees": [
+    "All 25 syscalls, with nested calls and undo."
+   ],
+   "Assumptions": [
+    "The host answers the same question the same way within a call."
+   ],
+   "Paths": [
+    "src/syscall.c",
+    "src/call.c"
+   ],
+   "Evidence": [
+    {
+     "Status": "runtime-observed",
+     "Title": "Syscall test contracts"
+    }
+   ]
+  },
+  {
+   "ID": "vm.receipt",
+   "Name": "Call receipt",
+   "Repo": "cairo-vm-c",
+   "Invariant": "The receipt holds everything the caller may depend on: result, gas, steps, builtins, events and accesses.",
+   "Guarantees": [
+    "Three kinds of no stay apart: reverted, refused, host failed."
+   ],
+   "Paths": [
+    "src/engine.c",
+    "src/info.c",
+    "include/"
+   ],
+   "Evidence": [
+    {
+     "Status": "build-validated",
+     "Title": "The header compiles as strict C89"
+    }
+   ]
+  },
+  {
+   "ID": "vm.memory",
+   "Name": "Segment store",
+   "Repo": "cairo-vm-c",
+   "Invariant": "A memory cell is written once; a second, different write stops the run.",
+   "Guarantees": [
+    "Bounds are checked on every relocatable."
+   ],
+   "Paths": [
+    "src/store.c",
+    "src/relocate.c",
+    "src/temporary.c"
+   ],
+   "Evidence": [
+    {
+     "Status": "runtime-observed",
+     "Title": "CBMC and Lean proofs of the memory window"
+    }
+   ]
+  },
+  {
+   "ID": "vm.builtins",
+   "Name": "Builtins",
+   "Repo": "cairo-vm-c",
+   "Invariant": "A builtin's output cell is a function of its input cells, whichever build computed it.",
+   "Guarantees": [
+    "Portable and tuned builds agree."
+   ],
+   "Paths": [
+    "src/builtin.c",
+    "src/poseidon.c",
+    "src/ec.c",
+    "src/sha2.c",
+    "src/keccak.c",
+    "src/blake.c",
+    "src/curve.c",
+    "src/modulo.c",
+    "src/felt.c"
+   ],
+   "Evidence": [
+    {
+     "Status": "runtime-observed",
+     "Title": "Vectors for every builtin"
+    }
+   ]
+  },
+  {
+   "ID": "vm.hints",
+   "Name": "Hints",
+   "Repo": "cairo-vm-c",
+   "Invariant": "A hint may only choose values the program goes on to check.",
+   "Guarantees": [
+    "Unknown hints are named when the class loads."
+   ],
+   "Paths": [
+    "src/hints.c",
+    "src/hint_word.h"
+   ],
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "vm.dict",
+   "Name": "Dictionaries",
+   "Repo": "cairo-vm-c",
+   "Invariant": "Squashing a dictionary accounts for every access exactly once.",
+   "Guarantees": [
+    "Order of keys can't change the result."
+   ],
+   "Paths": [
+    "src/dict.c",
+    "src/dict_bins.h"
+   ],
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "vm.journal",
+   "Name": "Undo journal",
+   "Repo": "cairo-vm-c",
+   "Invariant": "A failed call leaves no trace except its gas and its text.",
+   "Guarantees": [
+    "Nested failures unwind to the right mark."
+   ],
+   "Paths": [
+    "src/journal.h",
+    "src/state.c"
+   ],
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "vm.bindings",
+   "Name": "Bindings",
+   "Repo": "cairo-vm-c",
+   "Invariant": "The Rust interface can't express a call that the C interface would refuse.",
+   "Guarantees": [
+    "A reason stands at every unsafe."
+   ],
+   "Paths": [
+    "bindings/"
+   ],
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "vm.bench",
+   "Name": "Benchmarks",
+   "Repo": "cairo-vm-c",
+   "Invariant": "A speed is only published with the command that repeats it.",
+   "Guarantees": [
+    "Both engines run equal work."
+   ],
+   "Paths": [
+    "bench/",
+    "tests/"
+   ],
+   "Evidence": [
+    {
+     "Status": "runtime-observed",
+     "Title": "make bench on a shared runner"
+    }
+   ]
+  },
+  {
+   "ID": "vm.proofs",
+   "Name": "Formal models",
+   "Repo": "cairo-vm-c",
+   "Invariant": "Each model names the function it models and is rerun when that function changes.",
+   "Guarantees": [
+    "Samples tie the model to the code."
+   ],
+   "Paths": [
+    "formal/"
+   ],
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "vm.p.class",
+   "Name": "CASM class",
+   "Repo": "cairo-vm-c",
+   "Port": true
+  },
+  {
+   "ID": "vm.p.call",
+   "Name": "Call request",
+   "Repo": "cairo-vm-c",
+   "Port": true
+  },
+  {
+   "ID": "vm.p.out",
+   "Name": "Receipt out",
+   "Repo": "cairo-vm-c",
+   "Port": true
+  },
+  {
+   "ID": "bf.validate",
+   "Name": "Validation",
+   "Repo": "blockifier-c",
+   "Invariant": "A transaction reaches execution only after its version, nonce, bounds and balance have all been checked, in that order.",
+   "Guarantees": [
+    "A transaction with two faults gets the same error everywhere."
+   ],
+   "Assumptions": [
+    "The state answers truthfully."
+   ],
+   "Today": "A design draft with a C89 header. There is no implementation yet, so nothing here runs.",
+   "Evidence": [
+    {
+     "Status": "source-inspected",
+     "Title": "DESIGN.md: life of a transaction"
+    }
+   ]
+  },
+  {
+   "ID": "bf.execute",
+   "Name": "Execution",
+   "Repo": "blockifier-c",
+   "Invariant": "Either every effect of __execute__ stands, or none do and the fee is still owed.",
+   "Guarantees": [
+    "Changes after a revert hold only nonce, validation and fee."
+   ],
+   "Today": "A design draft with a C89 header. There is no implementation yet, so nothing here runs.",
+   "Evidence": [
+    {
+     "Status": "source-inspected",
+     "Title": "DESIGN.md: statuses"
+    }
+   ]
+  },
+  {
+   "ID": "bf.price",
+   "Name": "Gas and fee",
+   "Repo": "blockifier-c",
+   "Invariant": "Prices are data, not code: a protocol upgrade that only changes numbers is a new table.",
+   "Guarantees": [
+    "Rounding is down for data and up for work, as on Starknet."
+   ],
+   "Assumptions": [
+    "The rules table belongs to the block's version."
+   ],
+   "Today": "A design draft with a C89 header. There is no implementation yet, so nothing here runs.",
+   "Evidence": [
+    {
+     "Status": "source-inspected",
+     "Title": "DESIGN.md: prices"
+    }
+   ]
+  },
+  {
+   "ID": "bf.receipt",
+   "Name": "Transaction receipt",
+   "Repo": "blockifier-c",
+   "Invariant": "The receipt lists every answer the state gave; while those hold, so does the receipt.",
+   "Guarantees": [
+    "A scheduler, a replay and a proof need nothing else."
+   ],
+   "Today": "A design draft with a C89 header. There is no implementation yet, so nothing here runs.",
+   "Evidence": [
+    {
+     "Status": "source-inspected",
+     "Title": "blockifier.h"
+    }
+   ]
+  },
+  {
+   "ID": "bf.nonce",
+   "Name": "Nonce",
+   "Repo": "blockifier-c",
+   "Invariant": "A nonce is used once, even by a transaction that reverts.",
+   "Today": "A design draft with a C89 header. There is no implementation yet, so nothing here runs.",
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "bf.bounds",
+   "Name": "Resource bounds",
+   "Repo": "blockifier-c",
+   "Invariant": "No sender pays more than they signed for.",
+   "Guarantees": [
+    "Over a bound, the fee is capped by it."
+   ],
+   "Today": "A design draft with a C89 header. There is no implementation yet, so nothing here runs.",
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "bf.revert",
+   "Name": "Revert text",
+   "Repo": "blockifier-c",
+   "Invariant": "The text of a revert is part of the block hash, so it matches to the character.",
+   "Guarantees": [
+    "Shortened exactly as the protocol shortens it."
+   ],
+   "Today": "A design draft with a C89 header. There is no implementation yet, so nothing here runs.",
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "bf.netdiff",
+   "Name": "Net changes",
+   "Repo": "blockifier-c",
+   "Invariant": "What leaves is sorted and holds no change that cancels out.",
+   "Today": "A design draft with a C89 header. There is no implementation yet, so nothing here runs.",
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "bf.p.tx",
+   "Name": "Transaction",
+   "Repo": "blockifier-c",
+   "Port": true
+  },
+  {
+   "ID": "bf.p.vm",
+   "Name": "cairo-vm-c",
+   "Repo": "blockifier-c",
+   "Port": true
+  },
+  {
+   "ID": "bf.p.out",
+   "Name": "Receipt out",
+   "Repo": "blockifier-c",
+   "Port": true
+  },
+  {
+   "ID": "bf.p.cannot",
+   "Name": "Cannot: other engine",
+   "Repo": "blockifier-c",
+   "Port": true
+  },
+  {
+   "ID": "os.input",
+   "Name": "OS input",
+   "Repo": "snos-c",
+   "Invariant": "Input for the OS is produced only when every block asked for is complete, in order.",
+   "Guarantees": [
+    "A failure yields no partial input."
+   ],
+   "Assumptions": [
+    "Applied state is final."
+   ],
+   "Today": "There is no snos-c repository yet. Perseverance runs the Rust host in domains/execution/os-host.",
+   "Evidence": [
+    {
+     "Status": "planned",
+     "Title": "No receipts yet"
+    }
+   ]
+  },
+  {
+   "ID": "os.replay",
+   "Name": "Block replay",
+   "Repo": "snos-c",
+   "Invariant": "The OS program re-executes the block and reaches the same commitments, or it fails.",
+   "Guarantees": [
+    "The program's identity is frozen."
+   ],
+   "Assumptions": [
+    "The engine is the one that ran the block first."
+   ],
+   "Today": "There is no snos-c repository yet. Perseverance runs the Rust host in domains/execution/os-host.",
+   "Evidence": [
+    {
+     "Status": "planned",
+     "Title": "No receipts yet"
+    }
+   ]
+  },
+  {
+   "ID": "os.output",
+   "Name": "OS output",
+   "Repo": "snos-c",
+   "Invariant": "The public words decode to exactly the state changes that were verified.",
+   "Guarantees": [
+    "Full and packed encodings mean the same."
+   ],
+   "Today": "There is no snos-c repository yet. Perseverance runs the Rust host in domains/execution/os-host.",
+   "Evidence": [
+    {
+     "Status": "planned",
+     "Title": "No receipts yet"
+    }
+   ]
+  },
+  {
+   "ID": "os.agree",
+   "Name": "Root agreement",
+   "Repo": "snos-c",
+   "Invariant": "The root the OS reaches is the root the node published.",
+   "Guarantees": [
+    "A difference stops proving and names the first contract that differs."
+   ],
+   "Today": "There is no snos-c repository yet. Perseverance runs the Rust host in domains/execution/os-host.",
+   "Evidence": [
+    {
+     "Status": "planned",
+     "Title": "No receipts yet"
+    }
+   ]
+  },
+  {
+   "ID": "os.classes",
+   "Name": "Class commitments",
+   "Repo": "snos-c",
+   "Invariant": "Every class that runs is opened against its committed hash.",
+   "Today": "There is no snos-c repository yet. Perseverance runs the Rust host in domains/execution/os-host.",
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "os.patricia",
+   "Name": "Trie openings",
+   "Repo": "snos-c",
+   "Invariant": "Every value read is opened against the old root, and every write moves to the new one.",
+   "Today": "There is no snos-c repository yet. Perseverance runs the Rust host in domains/execution/os-host.",
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "os.kzg",
+   "Name": "Data availability",
+   "Repo": "snos-c",
+   "Invariant": "What is published is enough to rebuild the state.",
+   "Today": "There is no snos-c repository yet. Perseverance runs the Rust host in domains/execution/os-host.",
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "os.prover",
+   "Name": "Prover",
+   "Repo": "snos-c",
+   "Port": true
+  },
+  {
+   "ID": "os.p.block",
+   "Name": "Applied block",
+   "Repo": "snos-c",
+   "Port": true
+  },
+  {
+   "ID": "os.p.engine",
+   "Name": "cairo-vm-c",
+   "Repo": "snos-c",
+   "Port": true
+  },
+  {
+   "ID": "jz.abi",
+   "Name": "Typed calls",
+   "Repo": "jezero",
+   "Invariant": "Calldata is built from the class's own ABI, so a call that can't decode can't be sent.",
+   "Guarantees": [
+    "Zig and TypeScript encode alike."
+   ],
+   "Paths": [
+    "abi/",
+    "contracts/"
+   ],
+   "Evidence": [
+    {
+     "Status": "runtime-observed",
+     "Title": "Counter and transfer on both suites"
+    }
+   ]
+  },
+  {
+   "ID": "jz.sign",
+   "Name": "Signing",
+   "Repo": "jezero",
+   "Invariant": "A signature covers the chain, the account and every bound, so it is worth nothing anywhere else.",
+   "Guarantees": [
+    "Keys stay in the signer."
+   ],
+   "Assumptions": [
+    "The key was made with good randomness."
+   ],
+   "Paths": [
+    "packages/"
+   ],
+   "Evidence": [
+    {
+     "Status": "runtime-observed",
+     "Title": "P-256 and Falcon-512 accounts on a devnet"
+    }
+   ]
+  },
+  {
+   "ID": "jz.provider",
+   "Name": "Provider",
+   "Repo": "jezero",
+   "Invariant": "A connection opens only if the server's genesis is the pinned one.",
+   "Guarantees": [
+    "The wrong network fails at once."
+   ],
+   "Assumptions": [
+    "The pinned genesis is right."
+   ],
+   "Paths": [
+    "bindings/",
+    "examples/"
+   ],
+   "Evidence": [
+    {
+     "Status": "runtime-observed",
+     "Title": "Live genesis reads"
+    }
+   ]
+  },
+  {
+   "ID": "jz.verify",
+   "Name": "Verified reads",
+   "Repo": "jezero",
+   "Invariant": "A proven value was in the state at a checkpoint the user trusts.",
+   "Guarantees": [
+    "A node can refuse to answer but can't lie."
+   ],
+   "Assumptions": [
+    "The checkpoint was authenticated."
+   ],
+   "Paths": [
+    "devnets/",
+    "vectors/"
+   ],
+   "Evidence": [
+    {
+     "Status": "runtime-observed",
+     "Title": "Storage and nonce proofs on both suites"
+    }
+   ]
+  },
+  {
+   "ID": "jz.wasm",
+   "Name": "WASM and FFI",
+   "Repo": "jezero",
+   "Invariant": "Every binding runs the same Zig core, so there is one implementation to trust.",
+   "Paths": [
+    "bindings/ts/"
+   ],
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "jz.receipts",
+   "Name": "Receipts and events",
+   "Repo": "jezero",
+   "Invariant": "An event is decoded only against the ABI of the contract that emitted it.",
+   "Paths": [
+    "tests/"
+   ],
+   "Evidence": [
+    {
+     "Status": "unknown",
+     "Title": "No evidence is recorded for this station yet"
+    }
+   ]
+  },
+  {
+   "ID": "jz.p.app",
+   "Name": "Application",
+   "Repo": "jezero",
+   "Port": true
+  },
+  {
+   "ID": "jz.p.rpc",
+   "Name": "Node RPC",
+   "Repo": "jezero",
+   "Port": true
+  },
+  {
+   "ID": "jz.p.abi",
+   "Name": "Class ABI",
+   "Repo": "jezero",
+   "Port": true
+  },
+  {
+   "ID": "lp.measure",
+   "Name": "Measure",
+   "Repo": "loop",
+   "Invariant": "A result counts only with the machine, the commit and the command that produced it.",
+   "Guarantees": [
+    "Runs are paired: before and after, on the same machine."
+   ],
+   "Assumptions": [
+    "The machine is quiet enough to tell the difference."
+   ],
+   "Evidence": [
+    {
+     "Status": "planned",
+     "Title": "Benchmark history on GitHub"
+    }
+   ]
+  },
+  {
+   "ID": "lp.hypothesis",
+   "Name": "Hypothesis",
+   "Repo": "loop",
+   "Invariant": "An experiment names, before it starts, the number it expects to move.",
+   "Guarantees": [
+    "Negative results are kept."
+   ],
+   "Evidence": [
+    {
+     "Status": "planned",
+     "Title": "Research ledger"
+    }
+   ]
+  },
+  {
+   "ID": "lp.patch",
+   "Name": "Patch",
+   "Repo": "loop",
+   "Invariant": "One pull request does one thing and says why.",
+   "Guarantees": [
+    "Work happens on a branch that nobody else holds."
+   ],
+   "Evidence": [
+    {
+     "Status": "planned",
+     "Title": "Swarm task board"
+    }
+   ]
+  },
+  {
+   "ID": "lp.prove",
+   "Name": "Prove",
+   "Repo": "loop",
+   "Invariant": "A change to a proved function brings its proof along.",
+   "Guarantees": [
+    "No new axioms."
+   ],
+   "Evidence": [
+    {
+     "Status": "planned",
+     "Title": "Proof gate"
+    }
+   ]
+  },
+  {
+   "ID": "lp.judge",
+   "Name": "Judge",
+   "Repo": "loop",
+   "Invariant": "The judge can't be edited by whoever is being judged.",
+   "Guarantees": [
+    "Speed is only counted when correctness holds."
+   ],
+   "Assumptions": [
+    "The workloads resemble real use."
+   ],
+   "Evidence": [
+    {
+     "Status": "planned",
+     "Title": "Judge harness"
+    }
+   ]
+  },
+  {
+   "ID": "lp.merge",
+   "Name": "Merge",
+   "Repo": "loop",
+   "Invariant": "Main only moves to a commit whose gates have all passed.",
+   "Guarantees": [
+    "Every merge starts the next measurement."
+   ],
+   "Evidence": [
+    {
+     "Status": "planned",
+     "Title": "Merge queue"
+    }
+   ]
+  }
+ ],
+ "Maps": [
+  {
+   "ID": "stack",
+   "Title": "The stack",
+   "Repo": "",
+   "Summary": "Seven repositories, one network. Each station is an invariant; the yellow line is how the stack improves itself.",
+   "Size": {
+    "X": 1770,
+    "Y": 940
+   },
+   "Zones": [
+    {
+     "Name": "IMPROVEMENT LOOP",
+     "Repo": "loop",
+     "Detail": "Research, judging and merging: how the stack changes itself.",
+     "Outline": [
+      {
+       "X": 20,
+       "Y": 20
+      },
+      {
+       "X": 1750,
+       "Y": 20
+      },
+      {
+       "X": 1750,
+       "Y": 122
+      },
+      {
+       "X": 20,
+       "Y": 122
+      }
+     ],
+     "Label": {
+      "X": 36,
+      "Y": 42
+     }
+    },
+    {
+     "Name": "HAIRY-CAIRO",
+     "Repo": "hairy-cairo",
+     "Detail": "Compiler and certificates.",
+     "Outline": [
+      {
+       "X": 20,
+       "Y": 136
+      },
+      {
+       "X": 800,
+       "Y": 136
+      },
+      {
+       "X": 800,
+       "Y": 336
+      },
+      {
+       "X": 20,
+       "Y": 336
+      }
+     ],
+     "Label": {
+      "X": 36,
+      "Y": 158
+     }
+    },
+    {
+     "Name": "CAIRO-VM-LEAN",
+     "Repo": "cairo-vm-lean",
+     "Detail": "Reference semantics and proofs.",
+     "Outline": [
+      {
+       "X": 800,
+       "Y": 136
+      },
+      {
+       "X": 1250,
+       "Y": 136
+      },
+      {
+       "X": 1250,
+       "Y": 336
+      },
+      {
+       "X": 800,
+       "Y": 336
+      }
+     ],
+     "Label": {
+      "X": 816,
+      "Y": 158
+     }
+    },
+    {
+     "Name": "JEZERO",
+     "Repo": "jezero",
+     "Detail": "Client side: nothing here trusts a node.",
+     "Outline": [
+      {
+       "X": 20,
+       "Y": 350
+      },
+      {
+       "X": 640,
+       "Y": 350
+      },
+      {
+       "X": 640,
+       "Y": 530
+      },
+      {
+       "X": 20,
+       "Y": 530
+      }
+     ],
+     "Label": {
+      "X": 36,
+      "Y": 372
+     }
+    },
+    {
+     "Name": "CAIRO-VM-C",
+     "Repo": "cairo-vm-c",
+     "Detail": "Contract calls.",
+     "Outline": [
+      {
+       "X": 660,
+       "Y": 350
+      },
+      {
+       "X": 1250,
+       "Y": 350
+      },
+      {
+       "X": 1250,
+       "Y": 520
+      },
+      {
+       "X": 660,
+       "Y": 520
+      }
+     ],
+     "Label": {
+      "X": 676,
+      "Y": 372
+     }
+    },
+    {
+     "Name": "SNOS-C",
+     "Repo": "snos-c",
+     "Detail": "Replay for proving.",
+     "Outline": [
+      {
+       "X": 1270,
+       "Y": 350
+      },
+      {
+       "X": 1690,
+       "Y": 350
+      },
+      {
+       "X": 1690,
+       "Y": 700
+      },
+      {
+       "X": 1270,
+       "Y": 700
+      }
+     ],
+     "Label": {
+      "X": 1286,
+      "Y": 372
+     }
+    },
+    {
+     "Name": "BLOCKIFIER-C",
+     "Repo": "blockifier-c",
+     "Detail": "Transactions.",
+     "Outline": [
+      {
+       "X": 660,
+       "Y": 534
+      },
+      {
+       "X": 1250,
+       "Y": 534
+      },
+      {
+       "X": 1250,
+       "Y": 700
+      },
+      {
+       "X": 660,
+       "Y": 700
+      }
+     ],
+     "Label": {
+      "X": 676,
+      "Y": 556
+     }
+    },
+    {
+     "Name": "PERSEVERANCE",
+     "Repo": "perseverance",
+     "Detail": "Sequencer and node.",
+     "Outline": [
+      {
+       "X": 20,
+       "Y": 714
+      },
+      {
+       "X": 1690,
+       "Y": 714
+      },
+      {
+       "X": 1690,
+       "Y": 880
+      },
+      {
+       "X": 20,
+       "Y": 880
+      }
+     ],
+     "Label": {
+      "X": 36,
+      "Y": 736
+     }
+    }
+   ],
+   "Stops": [
+    {
+     "Station": "hc.source",
+     "At": {
+      "X": 100,
+      "Y": 230
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "hc.frontend",
+     "At": {
+      "X": 230,
+      "Y": 230
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "hc.sierra",
+     "At": {
+      "X": 360,
+      "Y": 230
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "hc.optimise",
+     "At": {
+      "X": 490,
+      "Y": 230
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "hc.casm",
+     "At": {
+      "X": 620,
+      "Y": 230
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "hc.certify",
+     "At": {
+      "X": 740,
+      "Y": 230
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "lean.checker",
+     "At": {
+      "X": 860,
+      "Y": 230
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "lean.semantics",
+     "At": {
+      "X": 1000,
+      "Y": 230
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "lean.refine",
+     "At": {
+      "X": 1140,
+      "Y": 230
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "vm.load",
+     "At": {
+      "X": 720,
+      "Y": 440
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "vm.step",
+     "At": {
+      "X": 860,
+      "Y": 440
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "vm.host",
+     "At": {
+      "X": 1000,
+      "Y": 440
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "vm.receipt",
+     "At": {
+      "X": 1140,
+      "Y": 440
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "bf.validate",
+     "At": {
+      "X": 720,
+      "Y": 620
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "bf.execute",
+     "At": {
+      "X": 860,
+      "Y": 620
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "bf.price",
+     "At": {
+      "X": 1000,
+      "Y": 620
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "bf.receipt",
+     "At": {
+      "X": 1140,
+      "Y": 620
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "os.input",
+     "At": {
+      "X": 1360,
+      "Y": 620
+     },
+     "Label": "e"
+    },
+    {
+     "Station": "os.replay",
+     "At": {
+      "X": 1360,
+      "Y": 440
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "os.output",
+     "At": {
+      "X": 1490,
+      "Y": 440
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "os.prover",
+     "At": {
+      "X": 1630,
+      "Y": 440
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "os.agree",
+     "At": {
+      "X": 1490,
+      "Y": 620
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "jz.verify",
+     "At": {
+      "X": 90,
+      "Y": 440
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "jz.provider",
+     "At": {
+      "X": 220,
+      "Y": 440
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "jz.sign",
+     "At": {
+      "X": 370,
+      "Y": 440
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "jz.abi",
+     "At": {
+      "X": 510,
+      "Y": 440
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "rpc-ingress",
+     "At": {
+      "X": 140,
+      "Y": 800
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "admission",
+     "At": {
+      "X": 260,
+      "Y": 800
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "mempool",
+     "At": {
+      "X": 380,
+      "Y": 800
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "proposal-assembly",
+     "At": {
+      "X": 500,
+      "Y": 800
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "candidate-isolation",
+     "At": {
+      "X": 620,
+      "Y": 800
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "candidate-validity",
+     "At": {
+      "X": 1000,
+      "Y": 800
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "decision-certificate",
+     "At": {
+      "X": 1140,
+      "Y": 800
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "durable-application",
+     "At": {
+      "X": 1280,
+      "Y": 800
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "head-publication",
+     "At": {
+      "X": 1420,
+      "Y": 800
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "read-projection",
+     "At": {
+      "X": 1580,
+      "Y": 800
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "lp.measure",
+     "At": {
+      "X": 1720,
+      "Y": 560
+     },
+     "Label": "w"
+    },
+    {
+     "Station": "lp.hypothesis",
+     "At": {
+      "X": 1720,
+      "Y": 300
+     },
+     "Label": "w"
+    },
+    {
+     "Station": "lp.patch",
+     "At": {
+      "X": 1480,
+      "Y": 70
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "lp.prove",
+     "At": {
+      "X": 1180,
+      "Y": 70
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "lp.judge",
+     "At": {
+      "X": 880,
+      "Y": 70
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "lp.merge",
+     "At": {
+      "X": 480,
+      "Y": 70
+     },
+     "Label": "s"
+    }
+   ],
+   "Sections": [
+    {
+     "Line": "compile",
+     "From": "hc.source",
+     "To": "hc.frontend",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Source text enters the compiler."
+    },
+    {
+     "Line": "compile",
+     "From": "hc.frontend",
+     "To": "hc.sierra",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Lowered or refused."
+    },
+    {
+     "Line": "compile",
+     "From": "hc.sierra",
+     "To": "hc.optimise",
+     "Standing": "current",
+     "Kind": "conditional",
+     "Note": "Only with an optimisation level; the original is kept beside it."
+    },
+    {
+     "Line": "compile",
+     "From": "hc.optimise",
+     "To": "hc.casm",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Untrusted, checked later."
+    },
+    {
+     "Line": "verify",
+     "From": "hc.casm",
+     "To": "hc.certify",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "CASM and its evidence travel together."
+    },
+    {
+     "Line": "verify",
+     "From": "hc.certify",
+     "To": "lean.checker",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "The checker is a separate program."
+    },
+    {
+     "Line": "verify",
+     "From": "lean.semantics",
+     "To": "lean.checker",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "The meaning the certificate is checked against."
+    },
+    {
+     "Line": "verify",
+     "From": "lean.semantics",
+     "To": "lean.refine",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "The same meaning, for the engine."
+    },
+    {
+     "Line": "verify",
+     "From": "lean.refine",
+     "To": "vm.receipt",
+     "Standing": "optional",
+     "Kind": "feedback",
+     "Note": "Differential traces: the C receipt against the reference.",
+     "Via": []
+    },
+    {
+     "Line": "verify",
+     "From": "lean.semantics",
+     "To": "vm.step",
+     "Standing": "planned",
+     "Kind": "feedback",
+     "Note": "Refinement of the loop itself.",
+     "Via": [
+      {
+       "X": 1000,
+       "Y": 300
+      }
+     ]
+    },
+    {
+     "Line": "compile",
+     "From": "hc.casm",
+     "To": "vm.load",
+     "Standing": "current",
+     "Kind": "durable",
+     "Note": "A class file with its hash.",
+     "Via": [
+      {
+       "X": 620,
+       "Y": 340
+      }
+     ]
+    },
+    {
+     "Line": "client",
+     "From": "hc.sierra",
+     "To": "jz.abi",
+     "Standing": "current",
+     "Kind": "async",
+     "Note": "The ABI that calls are typed from.",
+     "Via": [
+      {
+       "X": 360,
+       "Y": 290
+      }
+     ]
+    },
+    {
+     "Line": "execution",
+     "From": "vm.load",
+     "To": "vm.step",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "A compiled class, shared by threads."
+    },
+    {
+     "Line": "execution",
+     "From": "vm.step",
+     "To": "vm.host",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Leaves the loop only through the table."
+    },
+    {
+     "Line": "execution",
+     "From": "vm.host",
+     "To": "vm.receipt",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Everything the caller may rely on."
+    },
+    {
+     "Line": "execution",
+     "From": "bf.validate",
+     "To": "bf.execute",
+     "Standing": "planned",
+     "Kind": "conditional",
+     "Note": "Only after every check passes."
+    },
+    {
+     "Line": "execution",
+     "From": "bf.execute",
+     "To": "vm.step",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "One cvm_worker_call for each phase."
+    },
+    {
+     "Line": "execution",
+     "From": "vm.receipt",
+     "To": "bf.price",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "Counts become gas, gas becomes a fee.",
+     "Via": [
+      {
+       "X": 1140,
+       "Y": 480
+      }
+     ]
+    },
+    {
+     "Line": "execution",
+     "From": "bf.price",
+     "To": "bf.receipt",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "Reduced to net changes and sorted."
+    },
+    {
+     "Line": "client",
+     "From": "jz.abi",
+     "To": "jz.sign",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Encoded calldata with its bounds."
+    },
+    {
+     "Line": "client",
+     "From": "jz.sign",
+     "To": "jz.provider",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "The signature leaves, the key does not."
+    },
+    {
+     "Line": "client",
+     "From": "jz.verify",
+     "To": "jz.provider",
+     "Standing": "current",
+     "Kind": "feedback",
+     "Note": "A trusted head for the next call."
+    },
+    {
+     "Line": "client",
+     "From": "jz.provider",
+     "To": "rpc-ingress",
+     "Standing": "current",
+     "Kind": "async",
+     "Note": "JSON-RPC to the node.",
+     "Via": [
+      {
+       "X": 220,
+       "Y": 720
+      }
+     ]
+    },
+    {
+     "Line": "admission",
+     "From": "rpc-ingress",
+     "To": "admission",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "A validated request enters the shared admission rules."
+    },
+    {
+     "Line": "admission",
+     "From": "admission",
+     "To": "mempool",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Reserved until canonically applied."
+    },
+    {
+     "Line": "admission",
+     "From": "mempool",
+     "To": "proposal-assembly",
+     "Standing": "current",
+     "Kind": "async",
+     "Note": "Selected and ordered."
+    },
+    {
+     "Line": "candidate",
+     "From": "proposal-assembly",
+     "To": "candidate-isolation",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "A private overlay."
+    },
+    {
+     "Line": "candidate",
+     "From": "candidate-isolation",
+     "To": "bf.validate",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "Each transaction, in order or in parallel.",
+     "Via": [
+      {
+       "X": 620,
+       "Y": 720
+      }
+     ]
+    },
+    {
+     "Line": "candidate",
+     "From": "bf.receipt",
+     "To": "candidate-validity",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "This node's own verdict.",
+     "Via": [
+      {
+       "X": 1140,
+       "Y": 660
+      }
+     ]
+    },
+    {
+     "Line": "consensus",
+     "From": "candidate-validity",
+     "To": "decision-certificate",
+     "Standing": "planned",
+     "Kind": "async",
+     "Note": "Votes become a certificate."
+    },
+    {
+     "Line": "application",
+     "From": "decision-certificate",
+     "To": "durable-application",
+     "Standing": "planned",
+     "Kind": "durable",
+     "Note": "The same decision, applied durably."
+    },
+    {
+     "Line": "application",
+     "From": "durable-application",
+     "To": "head-publication",
+     "Standing": "current",
+     "Kind": "durable",
+     "Note": "The head moves only after the effects barrier."
+    },
+    {
+     "Line": "query",
+     "From": "head-publication",
+     "To": "read-projection",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "One consistent view."
+    },
+    {
+     "Line": "query",
+     "From": "read-projection",
+     "To": "jz.verify",
+     "Standing": "current",
+     "Kind": "async",
+     "Note": "State with its proof, back to the client.",
+     "Via": [
+      {
+       "X": 1580,
+       "Y": 870
+      },
+      {
+       "X": 1540,
+       "Y": 910
+      },
+      {
+       "X": 130,
+       "Y": 910
+      },
+      {
+       "X": 90,
+       "Y": 870
+      }
+     ]
+    },
+    {
+     "Line": "os",
+     "From": "durable-application",
+     "To": "os.input",
+     "Standing": "optional",
+     "Kind": "async",
+     "Note": "Only applied blocks are proved.",
+     "Via": [
+      {
+       "X": 1280,
+       "Y": 700
+      }
+     ]
+    },
+    {
+     "Line": "os",
+     "From": "os.input",
+     "To": "os.replay",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "A complete input or none."
+    },
+    {
+     "Line": "os",
+     "From": "vm.receipt",
+     "To": "os.replay",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "The same engine, a second caller."
+    },
+    {
+     "Line": "os",
+     "From": "os.replay",
+     "To": "os.output",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "Public words."
+    },
+    {
+     "Line": "os",
+     "From": "os.output",
+     "To": "os.prover",
+     "Standing": "planned",
+     "Kind": "async",
+     "Note": "To a prover outside this stack."
+    },
+    {
+     "Line": "os",
+     "From": "os.output",
+     "To": "os.agree",
+     "Standing": "planned",
+     "Kind": "conditional",
+     "Note": "Compared with the published root."
+    },
+    {
+     "Line": "loop",
+     "From": "read-projection",
+     "To": "lp.measure",
+     "Standing": "optional",
+     "Kind": "async",
+     "Note": "Real blocks are the best benchmark.",
+     "Via": [
+      {
+       "X": 1720,
+       "Y": 660
+      }
+     ]
+    },
+    {
+     "Line": "loop",
+     "From": "lp.measure",
+     "To": "lp.hypothesis",
+     "Standing": "current",
+     "Kind": "async",
+     "Note": "The slowest thing gets the next idea."
+    },
+    {
+     "Line": "loop",
+     "From": "lp.hypothesis",
+     "To": "lp.patch",
+     "Standing": "current",
+     "Kind": "async",
+     "Note": "One idea, one branch.",
+     "Via": [
+      {
+       "X": 1720,
+       "Y": 110
+      },
+      {
+       "X": 1680,
+       "Y": 70
+      }
+     ]
+    },
+    {
+     "Line": "loop",
+     "From": "lp.patch",
+     "To": "lp.prove",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "The proof changes with the code."
+    },
+    {
+     "Line": "loop",
+     "From": "lp.prove",
+     "To": "lp.judge",
+     "Standing": "current",
+     "Kind": "conditional",
+     "Note": "Nothing unproved is timed."
+    },
+    {
+     "Line": "loop",
+     "From": "lp.judge",
+     "To": "lp.merge",
+     "Standing": "current",
+     "Kind": "conditional",
+     "Note": "Faster and still right, or not at all."
+    },
+    {
+     "Line": "loop",
+     "From": "lp.merge",
+     "To": "hc.source",
+     "Standing": "current",
+     "Kind": "feedback",
+     "Note": "The next generation compiles itself.",
+     "Via": [
+      {
+       "X": 140,
+       "Y": 70
+      },
+      {
+       "X": 100,
+       "Y": 110
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ID": "hairy-cairo",
+   "Title": "hairy-cairo",
+   "Repo": "hairy-cairo",
+   "Summary": "From source text to a certified class.",
+   "Size": {
+    "X": 1300,
+    "Y": 470
+   },
+   "Parent": "stack",
+   "Zones": [
+    {
+     "Name": "FRONT END",
+     "Repo": "hairy-cairo",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 20,
+       "Y": 60
+      },
+      {
+       "X": 535,
+       "Y": 60
+      },
+      {
+       "X": 535,
+       "Y": 420
+      },
+      {
+       "X": 20,
+       "Y": 420
+      }
+     ],
+     "Label": {
+      "X": 36,
+      "Y": 82
+     }
+    },
+    {
+     "Name": "MIDDLE AND BACK",
+     "Repo": "hairy-cairo",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 535,
+       "Y": 60
+      },
+      {
+       "X": 925,
+       "Y": 60
+      },
+      {
+       "X": 925,
+       "Y": 420
+      },
+      {
+       "X": 535,
+       "Y": 420
+      }
+     ],
+     "Label": {
+      "X": 551,
+      "Y": 82
+     }
+    },
+    {
+     "Name": "CHECKED",
+     "Repo": "hairy-cairo",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 925,
+       "Y": 60
+      },
+      {
+       "X": 1280,
+       "Y": 60
+      },
+      {
+       "X": 1280,
+       "Y": 420
+      },
+      {
+       "X": 925,
+       "Y": 420
+      }
+     ],
+     "Label": {
+      "X": 941,
+      "Y": 82
+     }
+    }
+   ],
+   "Stops": [
+    {
+     "Station": "hc.source",
+     "At": {
+      "X": 80,
+      "Y": 200
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "hc.parse",
+     "At": {
+      "X": 210,
+      "Y": 200
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "hc.types",
+     "At": {
+      "X": 340,
+      "Y": 200
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "hc.lower",
+     "At": {
+      "X": 470,
+      "Y": 200
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "hc.sierra",
+     "At": {
+      "X": 600,
+      "Y": 200
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "hc.optimise",
+     "At": {
+      "X": 730,
+      "Y": 130
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "hc.casm",
+     "At": {
+      "X": 860,
+      "Y": 200
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "hc.certify",
+     "At": {
+      "X": 990,
+      "Y": 200
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "lean.checker",
+     "At": {
+      "X": 1120,
+      "Y": 200
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "hc.report",
+     "At": {
+      "X": 1120,
+      "Y": 330
+     },
+     "Label": "e"
+    },
+    {
+     "Station": "hc.refused",
+     "At": {
+      "X": 470,
+      "Y": 340
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "vm.load",
+     "At": {
+      "X": 990,
+      "Y": 340
+     },
+     "Label": "s"
+    }
+   ],
+   "Sections": [
+    {
+     "Line": "compile",
+     "From": "hc.source",
+     "To": "hc.parse",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Text and crate layout."
+    },
+    {
+     "Line": "compile",
+     "From": "hc.parse",
+     "To": "hc.types",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "A tree with every name resolved."
+    },
+    {
+     "Line": "compile",
+     "From": "hc.types",
+     "To": "hc.lower",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Typed, with implementations chosen."
+    },
+    {
+     "Line": "compile",
+     "From": "hc.lower",
+     "To": "hc.sierra",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Explicit order, explicit panics."
+    },
+    {
+     "Line": "compile",
+     "From": "hc.sierra",
+     "To": "hc.optimise",
+     "Standing": "optional",
+     "Kind": "conditional",
+     "Note": "Only when asked for.",
+     "Via": [
+      {
+       "X": 660,
+       "Y": 200
+      }
+     ]
+    },
+    {
+     "Line": "compile",
+     "From": "hc.optimise",
+     "To": "hc.casm",
+     "Standing": "optional",
+     "Kind": "call",
+     "Note": "Rewritten Sierra, still untrusted.",
+     "Via": [
+      {
+       "X": 790,
+       "Y": 130
+      }
+     ]
+    },
+    {
+     "Line": "compile",
+     "From": "hc.sierra",
+     "To": "hc.casm",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "The plain route."
+    },
+    {
+     "Line": "verify",
+     "From": "hc.casm",
+     "To": "hc.certify",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "One certificate for one class."
+    },
+    {
+     "Line": "verify",
+     "From": "hc.certify",
+     "To": "lean.checker",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Checked by a separate program."
+    },
+    {
+     "Line": "verify",
+     "From": "lean.checker",
+     "To": "hc.report",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "What is proved, assumed and missing."
+    },
+    {
+     "Line": "route-reject",
+     "From": "hc.types",
+     "To": "hc.refused",
+     "Standing": "current",
+     "Kind": "conditional",
+     "Note": "Outside the supported language.",
+     "Via": [
+      {
+       "X": 340,
+       "Y": 210
+      }
+     ]
+    },
+    {
+     "Line": "compile",
+     "From": "hc.casm",
+     "To": "vm.load",
+     "Standing": "current",
+     "Kind": "durable",
+     "Note": "The class file.",
+     "Via": [
+      {
+       "X": 860,
+       "Y": 210
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ID": "cairo-vm-lean",
+   "Title": "cairo-vm-lean",
+   "Repo": "cairo-vm-lean",
+   "Summary": "One meaning, used three times.",
+   "Size": {
+    "X": 1160,
+    "Y": 470
+   },
+   "Parent": "stack",
+   "Zones": [
+    {
+     "Name": "DEFINITIONS",
+     "Repo": "cairo-vm-lean",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 420,
+       "Y": 60
+      },
+      {
+       "X": 840,
+       "Y": 60
+      },
+      {
+       "X": 840,
+       "Y": 430
+      },
+      {
+       "X": 420,
+       "Y": 430
+      }
+     ],
+     "Label": {
+      "X": 436,
+      "Y": 82
+     }
+    },
+    {
+     "Name": "THEOREMS",
+     "Repo": "cairo-vm-lean",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 20,
+       "Y": 60
+      },
+      {
+       "X": 420,
+       "Y": 60
+      },
+      {
+       "X": 420,
+       "Y": 430
+      },
+      {
+       "X": 20,
+       "Y": 430
+      }
+     ],
+     "Label": {
+      "X": 36,
+      "Y": 82
+     }
+    },
+    {
+     "Name": "CONFORMANCE",
+     "Repo": "cairo-vm-lean",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 840,
+       "Y": 60
+      },
+      {
+       "X": 1140,
+       "Y": 60
+      },
+      {
+       "X": 1140,
+       "Y": 430
+      },
+      {
+       "X": 840,
+       "Y": 430
+      }
+     ],
+     "Label": {
+      "X": 856,
+      "Y": 82
+     }
+    }
+   ],
+   "Stops": [
+    {
+     "Station": "lean.p.cert",
+     "At": {
+      "X": 90,
+      "Y": 140
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "lean.checker",
+     "At": {
+      "X": 260,
+      "Y": 140
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "lean.p.verdict",
+     "At": {
+      "X": 1060,
+      "Y": 140
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "lean.semantics",
+     "At": {
+      "X": 480,
+      "Y": 250
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "lean.memory",
+     "At": {
+      "X": 620,
+      "Y": 250
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "lean.builtins",
+     "At": {
+      "X": 760,
+      "Y": 250
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "lean.refine",
+     "At": {
+      "X": 900,
+      "Y": 250
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "lean.p.trace",
+     "At": {
+      "X": 1060,
+      "Y": 250
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "lean.axioms",
+     "At": {
+      "X": 690,
+      "Y": 380
+     },
+     "Label": "s"
+    }
+   ],
+   "Sections": [
+    {
+     "Line": "verify",
+     "From": "lean.p.cert",
+     "To": "lean.checker",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "From hairy-cairo."
+    },
+    {
+     "Line": "verify",
+     "From": "lean.checker",
+     "To": "lean.p.verdict",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Accepted or refused."
+    },
+    {
+     "Line": "verify",
+     "From": "lean.semantics",
+     "To": "lean.checker",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "The meaning to check against.",
+     "Via": [
+      {
+       "X": 370,
+       "Y": 140
+      }
+     ]
+    },
+    {
+     "Line": "verify",
+     "From": "lean.semantics",
+     "To": "lean.memory",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "States include memory."
+    },
+    {
+     "Line": "verify",
+     "From": "lean.memory",
+     "To": "lean.builtins",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Builtins constrain cells."
+    },
+    {
+     "Line": "verify",
+     "From": "lean.builtins",
+     "To": "lean.refine",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "The whole relation."
+    },
+    {
+     "Line": "verify",
+     "From": "lean.p.trace",
+     "To": "lean.refine",
+     "Standing": "optional",
+     "Kind": "async",
+     "Note": "Recorded runs of the C engine."
+    },
+    {
+     "Line": "verify",
+     "From": "lean.refine",
+     "To": "lean.p.verdict",
+     "Standing": "optional",
+     "Kind": "call",
+     "Note": "The first differing step, if any.",
+     "Via": [
+      {
+       "X": 1010,
+       "Y": 140
+      }
+     ]
+    },
+    {
+     "Line": "route-reject",
+     "From": "lean.semantics",
+     "To": "lean.axioms",
+     "Standing": "current",
+     "Kind": "conditional",
+     "Note": "Audited on every build.",
+     "Via": [
+      {
+       "X": 610,
+       "Y": 380
+      }
+     ]
+    },
+    {
+     "Line": "route-reject",
+     "From": "lean.refine",
+     "To": "lean.axioms",
+     "Standing": "current",
+     "Kind": "conditional",
+     "Note": "Audited on every build.",
+     "Via": [
+      {
+       "X": 770,
+       "Y": 380
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ID": "cairo-vm-c",
+   "Title": "cairo-vm-c",
+   "Repo": "cairo-vm-c",
+   "Summary": "One contract call, from class to receipt.",
+   "Size": {
+    "X": 1300,
+    "Y": 560
+   },
+   "Parent": "stack",
+   "Zones": [
+    {
+     "Name": "SHARED, IMMUTABLE",
+     "Repo": "cairo-vm-c",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 20,
+       "Y": 40
+      },
+      {
+       "X": 320,
+       "Y": 40
+      },
+      {
+       "X": 320,
+       "Y": 400
+      },
+      {
+       "X": 20,
+       "Y": 400
+      }
+     ],
+     "Label": {
+      "X": 36,
+      "Y": 62
+     }
+    },
+    {
+     "Name": "ONE WORKER, ONE CALL",
+     "Repo": "cairo-vm-c",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 320,
+       "Y": 40
+      },
+      {
+       "X": 930,
+       "Y": 40
+      },
+      {
+       "X": 930,
+       "Y": 400
+      },
+      {
+       "X": 320,
+       "Y": 400
+      }
+     ],
+     "Label": {
+      "X": 336,
+      "Y": 62
+     }
+    },
+    {
+     "Name": "CALLER",
+     "Repo": "cairo-vm-c",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 930,
+       "Y": 40
+      },
+      {
+       "X": 1280,
+       "Y": 40
+      },
+      {
+       "X": 1280,
+       "Y": 400
+      },
+      {
+       "X": 930,
+       "Y": 400
+      }
+     ],
+     "Label": {
+      "X": 946,
+      "Y": 62
+     }
+    },
+    {
+     "Name": "JUDGED",
+     "Repo": "cairo-vm-c",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 20,
+       "Y": 400
+      },
+      {
+       "X": 1280,
+       "Y": 400
+      },
+      {
+       "X": 1280,
+       "Y": 540
+      },
+      {
+       "X": 20,
+       "Y": 540
+      }
+     ],
+     "Label": {
+      "X": 36,
+      "Y": 422
+     }
+    }
+   ],
+   "Stops": [
+    {
+     "Station": "vm.p.class",
+     "At": {
+      "X": 80,
+      "Y": 220
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "vm.load",
+     "At": {
+      "X": 220,
+      "Y": 220
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "vm.step",
+     "At": {
+      "X": 420,
+      "Y": 220
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "vm.memory",
+     "At": {
+      "X": 560,
+      "Y": 220
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "vm.builtins",
+     "At": {
+      "X": 700,
+      "Y": 220
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "vm.host",
+     "At": {
+      "X": 840,
+      "Y": 220
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "vm.receipt",
+     "At": {
+      "X": 1000,
+      "Y": 220
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "vm.p.out",
+     "At": {
+      "X": 1180,
+      "Y": 220
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "vm.p.call",
+     "At": {
+      "X": 420,
+      "Y": 90
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "vm.hints",
+     "At": {
+      "X": 700,
+      "Y": 350
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "vm.dict",
+     "At": {
+      "X": 560,
+      "Y": 350
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "vm.journal",
+     "At": {
+      "X": 840,
+      "Y": 350
+     },
+     "Label": "e"
+    },
+    {
+     "Station": "vm.bindings",
+     "At": {
+      "X": 1090,
+      "Y": 130
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "vm.proofs",
+     "At": {
+      "X": 300,
+      "Y": 460
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "vm.bench",
+     "At": {
+      "X": 1000,
+      "Y": 460
+     },
+     "Label": "s"
+    }
+   ],
+   "Sections": [
+    {
+     "Line": "execution",
+     "From": "vm.p.class",
+     "To": "vm.load",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "A Sierra-compiled class with its entry points."
+    },
+    {
+     "Line": "execution",
+     "From": "vm.load",
+     "To": "vm.step",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Decoded and planned."
+    },
+    {
+     "Line": "execution",
+     "From": "vm.p.call",
+     "To": "vm.step",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Selector, calldata, gas."
+    },
+    {
+     "Line": "execution",
+     "From": "vm.step",
+     "To": "vm.memory",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Every operand is a cell."
+    },
+    {
+     "Line": "execution",
+     "From": "vm.memory",
+     "To": "vm.builtins",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Some cells are computed."
+    },
+    {
+     "Line": "execution",
+     "From": "vm.builtins",
+     "To": "vm.host",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "The syscall segment."
+    },
+    {
+     "Line": "execution",
+     "From": "vm.host",
+     "To": "vm.receipt",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Counted and closed."
+    },
+    {
+     "Line": "execution",
+     "From": "vm.receipt",
+     "To": "vm.p.out",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "To the caller in C."
+    },
+    {
+     "Line": "client",
+     "From": "vm.receipt",
+     "To": "vm.bindings",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "The same receipt in Rust."
+    },
+    {
+     "Line": "execution",
+     "From": "vm.memory",
+     "To": "vm.dict",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Dictionaries live in memory."
+    },
+    {
+     "Line": "execution",
+     "From": "vm.dict",
+     "To": "vm.hints",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Squashing is driven by hints."
+    },
+    {
+     "Line": "route-retry",
+     "From": "vm.host",
+     "To": "vm.journal",
+     "Standing": "current",
+     "Kind": "conditional",
+     "Note": "A failed call unwinds."
+    },
+    {
+     "Line": "verify",
+     "From": "vm.step",
+     "To": "vm.proofs",
+     "Standing": "optional",
+     "Kind": "feedback",
+     "Note": "Modelled and proved.",
+     "Via": [
+      {
+       "X": 420,
+       "Y": 340
+      }
+     ]
+    },
+    {
+     "Line": "loop",
+     "From": "vm.receipt",
+     "To": "vm.bench",
+     "Standing": "current",
+     "Kind": "async",
+     "Note": "Timed only if the receipts agree."
+    }
+   ]
+  },
+  {
+   "ID": "blockifier-c",
+   "Title": "blockifier-c",
+   "Repo": "blockifier-c",
+   "Summary": "One transaction, from its checks to its receipt.",
+   "Size": {
+    "X": 1240,
+    "Y": 470
+   },
+   "Parent": "stack",
+   "Zones": [
+    {
+     "Name": "CHECKS",
+     "Repo": "blockifier-c",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 20,
+       "Y": 40
+      },
+      {
+       "X": 550,
+       "Y": 40
+      },
+      {
+       "X": 550,
+       "Y": 440
+      },
+      {
+       "X": 20,
+       "Y": 440
+      }
+     ],
+     "Label": {
+      "X": 36,
+      "Y": 62
+     }
+    },
+    {
+     "Name": "EFFECTS",
+     "Repo": "blockifier-c",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 550,
+       "Y": 40
+      },
+      {
+       "X": 835,
+       "Y": 40
+      },
+      {
+       "X": 835,
+       "Y": 440
+      },
+      {
+       "X": 550,
+       "Y": 440
+      }
+     ],
+     "Label": {
+      "X": 566,
+      "Y": 62
+     }
+    },
+    {
+     "Name": "RESULT",
+     "Repo": "blockifier-c",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 835,
+       "Y": 40
+      },
+      {
+       "X": 1220,
+       "Y": 40
+      },
+      {
+       "X": 1220,
+       "Y": 440
+      },
+      {
+       "X": 835,
+       "Y": 440
+      }
+     ],
+     "Label": {
+      "X": 851,
+      "Y": 62
+     }
+    }
+   ],
+   "Stops": [
+    {
+     "Station": "bf.p.tx",
+     "At": {
+      "X": 80,
+      "Y": 200
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "bf.validate",
+     "At": {
+      "X": 220,
+      "Y": 200
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "bf.nonce",
+     "At": {
+      "X": 350,
+      "Y": 200
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "bf.bounds",
+     "At": {
+      "X": 480,
+      "Y": 200
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "bf.execute",
+     "At": {
+      "X": 620,
+      "Y": 200
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "bf.price",
+     "At": {
+      "X": 770,
+      "Y": 200
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "bf.netdiff",
+     "At": {
+      "X": 900,
+      "Y": 200
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "bf.receipt",
+     "At": {
+      "X": 1020,
+      "Y": 200
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "bf.p.out",
+     "At": {
+      "X": 1160,
+      "Y": 200
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "bf.p.vm",
+     "At": {
+      "X": 620,
+      "Y": 80
+     },
+     "Label": "e"
+    },
+    {
+     "Station": "bf.revert",
+     "At": {
+      "X": 770,
+      "Y": 320
+     },
+     "Label": "e"
+    },
+    {
+     "Station": "bf.p.cannot",
+     "At": {
+      "X": 480,
+      "Y": 380
+     },
+     "Label": "s"
+    }
+   ],
+   "Sections": [
+    {
+     "Line": "execution",
+     "From": "bf.p.tx",
+     "To": "bf.validate",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "Rules, block and transaction."
+    },
+    {
+     "Line": "execution",
+     "From": "bf.validate",
+     "To": "bf.nonce",
+     "Standing": "planned",
+     "Kind": "conditional",
+     "Note": "Version first."
+    },
+    {
+     "Line": "execution",
+     "From": "bf.nonce",
+     "To": "bf.bounds",
+     "Standing": "planned",
+     "Kind": "conditional",
+     "Note": "Raised by one."
+    },
+    {
+     "Line": "execution",
+     "From": "bf.bounds",
+     "To": "bf.execute",
+     "Standing": "planned",
+     "Kind": "conditional",
+     "Note": "The balance covers the worst case."
+    },
+    {
+     "Line": "execution",
+     "From": "bf.execute",
+     "To": "bf.p.vm",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "One call for each phase."
+    },
+    {
+     "Line": "execution",
+     "From": "bf.execute",
+     "To": "bf.price",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "Work is counted."
+    },
+    {
+     "Line": "execution",
+     "From": "bf.price",
+     "To": "bf.netdiff",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "The fee is a change too."
+    },
+    {
+     "Line": "execution",
+     "From": "bf.netdiff",
+     "To": "bf.receipt",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "Sorted and net."
+    },
+    {
+     "Line": "execution",
+     "From": "bf.receipt",
+     "To": "bf.p.out",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "With everything it read."
+    },
+    {
+     "Line": "route-reject",
+     "From": "bf.execute",
+     "To": "bf.revert",
+     "Standing": "planned",
+     "Kind": "conditional",
+     "Note": "Back to the mark.",
+     "Via": [
+      {
+       "X": 650,
+       "Y": 200
+      }
+     ]
+    },
+    {
+     "Line": "route-reject",
+     "From": "bf.revert",
+     "To": "bf.price",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "A revert still pays."
+    },
+    {
+     "Line": "route-reject",
+     "From": "bf.validate",
+     "To": "bf.p.cannot",
+     "Standing": "planned",
+     "Kind": "conditional",
+     "Note": "Unsure means the other engine.",
+     "Via": [
+      {
+       "X": 220,
+       "Y": 240
+      },
+      {
+       "X": 360,
+       "Y": 380
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ID": "snos-c",
+   "Title": "snos-c",
+   "Repo": "snos-c",
+   "Summary": "One applied block, replayed for a proof.",
+   "Size": {
+    "X": 1160,
+    "Y": 470
+   },
+   "Parent": "stack",
+   "Zones": [
+    {
+     "Name": "WITNESS",
+     "Repo": "snos-c",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 20,
+       "Y": 40
+      },
+      {
+       "X": 575,
+       "Y": 40
+      },
+      {
+       "X": 575,
+       "Y": 430
+      },
+      {
+       "X": 20,
+       "Y": 430
+      }
+     ],
+     "Label": {
+      "X": 36,
+      "Y": 62
+     }
+    },
+    {
+     "Name": "REPLAY",
+     "Repo": "snos-c",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 575,
+       "Y": 40
+      },
+      {
+       "X": 865,
+       "Y": 40
+      },
+      {
+       "X": 865,
+       "Y": 430
+      },
+      {
+       "X": 575,
+       "Y": 430
+      }
+     ],
+     "Label": {
+      "X": 591,
+      "Y": 62
+     }
+    },
+    {
+     "Name": "PUBLIC",
+     "Repo": "snos-c",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 865,
+       "Y": 40
+      },
+      {
+       "X": 1140,
+       "Y": 40
+      },
+      {
+       "X": 1140,
+       "Y": 430
+      },
+      {
+       "X": 865,
+       "Y": 430
+      }
+     ],
+     "Label": {
+      "X": 881,
+      "Y": 62
+     }
+    }
+   ],
+   "Stops": [
+    {
+     "Station": "os.p.block",
+     "At": {
+      "X": 80,
+      "Y": 200
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "os.input",
+     "At": {
+      "X": 220,
+      "Y": 200
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "os.classes",
+     "At": {
+      "X": 360,
+      "Y": 200
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "os.patricia",
+     "At": {
+      "X": 500,
+      "Y": 200
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "os.replay",
+     "At": {
+      "X": 650,
+      "Y": 200
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "os.output",
+     "At": {
+      "X": 800,
+      "Y": 200
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "os.kzg",
+     "At": {
+      "X": 930,
+      "Y": 200
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "os.prover",
+     "At": {
+      "X": 1070,
+      "Y": 200
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "os.p.engine",
+     "At": {
+      "X": 650,
+      "Y": 80
+     },
+     "Label": "e"
+    },
+    {
+     "Station": "os.agree",
+     "At": {
+      "X": 800,
+      "Y": 340
+     },
+     "Label": "s"
+    }
+   ],
+   "Sections": [
+    {
+     "Line": "os",
+     "From": "os.p.block",
+     "To": "os.input",
+     "Standing": "optional",
+     "Kind": "async",
+     "Note": "From the node's applied state."
+    },
+    {
+     "Line": "os",
+     "From": "os.input",
+     "To": "os.classes",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "Every class that ran."
+    },
+    {
+     "Line": "os",
+     "From": "os.classes",
+     "To": "os.patricia",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "Every key that was touched."
+    },
+    {
+     "Line": "os",
+     "From": "os.patricia",
+     "To": "os.replay",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "A complete witness."
+    },
+    {
+     "Line": "os",
+     "From": "os.p.engine",
+     "To": "os.replay",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "The same engine as in the block."
+    },
+    {
+     "Line": "os",
+     "From": "os.replay",
+     "To": "os.output",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "Commitments and messages."
+    },
+    {
+     "Line": "os",
+     "From": "os.output",
+     "To": "os.kzg",
+     "Standing": "planned",
+     "Kind": "call",
+     "Note": "Packed for publication."
+    },
+    {
+     "Line": "os",
+     "From": "os.kzg",
+     "To": "os.prover",
+     "Standing": "planned",
+     "Kind": "async",
+     "Note": "Outside this stack."
+    },
+    {
+     "Line": "route-reject",
+     "From": "os.output",
+     "To": "os.agree",
+     "Standing": "planned",
+     "Kind": "conditional",
+     "Note": "Against the node's own root."
+    }
+   ]
+  },
+  {
+   "ID": "jezero",
+   "Title": "jezero",
+   "Repo": "jezero",
+   "Summary": "A client that checks what it is told.",
+   "Size": {
+    "X": 1120,
+    "Y": 470
+   },
+   "Parent": "stack",
+   "Zones": [
+    {
+     "Name": "YOUR PROGRAM",
+     "Repo": "jezero",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 20,
+       "Y": 30
+      },
+      {
+       "X": 160,
+       "Y": 30
+      },
+      {
+       "X": 160,
+       "Y": 430
+      },
+      {
+       "X": 20,
+       "Y": 430
+      }
+     ],
+     "Label": {
+      "X": 36,
+      "Y": 52
+     }
+    },
+    {
+     "Name": "SDK",
+     "Repo": "jezero",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 160,
+       "Y": 30
+      },
+      {
+       "X": 860,
+       "Y": 30
+      },
+      {
+       "X": 860,
+       "Y": 430
+      },
+      {
+       "X": 160,
+       "Y": 430
+      }
+     ],
+     "Label": {
+      "X": 176,
+      "Y": 52
+     }
+    },
+    {
+     "Name": "UNTRUSTED",
+     "Repo": "jezero",
+     "Detail": "",
+     "Outline": [
+      {
+       "X": 860,
+       "Y": 30
+      },
+      {
+       "X": 1100,
+       "Y": 30
+      },
+      {
+       "X": 1100,
+       "Y": 430
+      },
+      {
+       "X": 860,
+       "Y": 430
+      }
+     ],
+     "Label": {
+      "X": 876,
+      "Y": 52
+     }
+    }
+   ],
+   "Stops": [
+    {
+     "Station": "jz.p.app",
+     "At": {
+      "X": 80,
+      "Y": 200
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "jz.abi",
+     "At": {
+      "X": 240,
+      "Y": 200
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "jz.sign",
+     "At": {
+      "X": 400,
+      "Y": 200
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "jz.provider",
+     "At": {
+      "X": 560,
+      "Y": 200
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "jz.p.rpc",
+     "At": {
+      "X": 960,
+      "Y": 200
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "jz.verify",
+     "At": {
+      "X": 720,
+      "Y": 330
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "jz.receipts",
+     "At": {
+      "X": 400,
+      "Y": 330
+     },
+     "Label": "s"
+    },
+    {
+     "Station": "jz.wasm",
+     "At": {
+      "X": 240,
+      "Y": 80
+     },
+     "Label": "n"
+    },
+    {
+     "Station": "jz.p.abi",
+     "At": {
+      "X": 80,
+      "Y": 80
+     },
+     "Label": "n"
+    }
+   ],
+   "Sections": [
+    {
+     "Line": "client",
+     "From": "jz.p.app",
+     "To": "jz.abi",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "A function and its arguments."
+    },
+    {
+     "Line": "client",
+     "From": "jz.p.abi",
+     "To": "jz.abi",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "From the compiler.",
+     "Via": [
+      {
+       "X": 120,
+       "Y": 80
+      }
+     ]
+    },
+    {
+     "Line": "client",
+     "From": "jz.abi",
+     "To": "jz.sign",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Encoded calldata."
+    },
+    {
+     "Line": "client",
+     "From": "jz.sign",
+     "To": "jz.provider",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Signed."
+    },
+    {
+     "Line": "client",
+     "From": "jz.provider",
+     "To": "jz.p.rpc",
+     "Standing": "current",
+     "Kind": "async",
+     "Note": "JSON-RPC."
+    },
+    {
+     "Line": "query",
+     "From": "jz.p.rpc",
+     "To": "jz.verify",
+     "Standing": "current",
+     "Kind": "async",
+     "Note": "Values with proofs.",
+     "Via": [
+      {
+       "X": 830,
+       "Y": 330
+      }
+     ]
+    },
+    {
+     "Line": "query",
+     "From": "jz.verify",
+     "To": "jz.receipts",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "Only what was proved."
+    },
+    {
+     "Line": "client",
+     "From": "jz.wasm",
+     "To": "jz.abi",
+     "Standing": "current",
+     "Kind": "call",
+     "Note": "TypeScript on the Zig core."
+    }
+   ]
+  }
+ ],
+ "Journeys": [
+  {
+   "ID": "tx-round-trip",
+   "Name": "A transaction, there and back",
+   "Group": "Across the stack",
+   "Map": "stack",
+   "Legs": [
+    {
+     "Station": "jz.abi",
+     "Note": "Typed from the class's own ABI."
+    },
+    {
+     "Station": "jz.sign",
+     "Note": "Signed for this chain only."
+    },
+    {
+     "Station": "jz.provider",
+     "Note": "Sent to a node whose genesis was checked."
+    },
+    {
+     "Station": "rpc-ingress",
+     "Note": "Accepted for processing. Nothing is promised."
+    },
+    {
+     "Station": "admission",
+     "Note": "Valid when checked, and reserved."
+    },
+    {
+     "Station": "mempool",
+     "Note": "Held until a block with it is applied."
+    },
+    {
+     "Station": "proposal-assembly",
+     "Note": "Picked for a proposal."
+    },
+    {
+     "Station": "candidate-isolation",
+     "Note": "Runs in private. Nobody can see it."
+    },
+    {
+     "Station": "bf.validate",
+     "Note": "Nonce, bounds and balance, in that order."
+    },
+    {
+     "Station": "bf.execute",
+     "Note": "All of it or none of it."
+    },
+    {
+     "Station": "vm.step",
+     "Note": "The loop. Most of the time goes here."
+    },
+    {
+     "Station": "vm.host",
+     "Note": "Storage, calls, events."
+    },
+    {
+     "Station": "vm.receipt",
+     "Note": "What the call did."
+    },
+    {
+     "Station": "bf.price",
+     "Note": "Counts become a fee."
+    },
+    {
+     "Station": "bf.receipt",
+     "Note": "Net changes and everything it read."
+    },
+    {
+     "Station": "candidate-validity",
+     "Note": "This node agrees. One verdict."
+    },
+    {
+     "Station": "decision-certificate",
+     "Note": "A quorum agrees. Decided, not applied."
+    },
+    {
+     "Station": "durable-application",
+     "Note": "Applied. A crash can't lose it now."
+    },
+    {
+     "Station": "head-publication",
+     "Note": "Readers can see it."
+    },
+    {
+     "Station": "read-projection",
+     "Note": "One consistent view."
+    },
+    {
+     "Station": "jz.verify",
+     "Note": "Proved to the user who asked."
+    }
+   ]
+  },
+  {
+   "ID": "source-to-proof",
+   "Name": "A program, from source to proof",
+   "Group": "Across the stack",
+   "Map": "stack",
+   "Legs": [
+    {
+     "Station": "hc.source",
+     "Note": "Cairo, as written."
+    },
+    {
+     "Station": "hc.frontend",
+     "Note": "Lowered or refused by name."
+    },
+    {
+     "Station": "hc.sierra",
+     "Note": "The form both sides read."
+    },
+    {
+     "Station": "hc.optimise",
+     "Note": "Made cheaper by something nobody trusts."
+    },
+    {
+     "Station": "hc.casm",
+     "Note": "Machine code with its evidence."
+    },
+    {
+     "Station": "hc.certify",
+     "Note": "Bound together by hash."
+    },
+    {
+     "Station": "lean.checker",
+     "Note": "Accepted by a checker that is proved sound."
+    }
+   ]
+  },
+  {
+   "ID": "block-to-proof",
+   "Name": "A block, on its way to a proof",
+   "Group": "Across the stack",
+   "Map": "stack",
+   "Legs": [
+    {
+     "Station": "durable-application",
+     "Note": "Only applied blocks go this way."
+    },
+    {
+     "Station": "os.input",
+     "Note": "Everything the replay will need."
+    },
+    {
+     "Station": "os.replay",
+     "Note": "The block again, under the frozen program."
+    },
+    {
+     "Station": "os.output",
+     "Note": "The public words."
+    },
+    {
+     "Station": "os.prover",
+     "Note": "Leaves the stack here."
+    }
+   ]
+  },
+  {
+   "ID": "generation",
+   "Name": "One generation of improvement",
+   "Group": "Across the stack",
+   "Map": "stack",
+   "Legs": [
+    {
+     "Station": "read-projection",
+     "Note": "Real blocks, real cost."
+    },
+    {
+     "Station": "lp.measure",
+     "Note": "Where does the time go?"
+    },
+    {
+     "Station": "lp.hypothesis",
+     "Note": "An idea, and the number it should move."
+    },
+    {
+     "Station": "lp.patch",
+     "Note": "An agent takes a branch."
+    },
+    {
+     "Station": "lp.prove",
+     "Note": "The proof moves with the code."
+    },
+    {
+     "Station": "lp.judge",
+     "Note": "Faster, and still right?"
+    },
+    {
+     "Station": "lp.merge",
+     "Note": "Main moves."
+    },
+    {
+     "Station": "hc.source",
+     "Note": "And the next generation starts here."
+    },
+    {
+     "Station": "hc.frontend",
+     "Note": "Compiled by the stack it improves."
+    }
+   ]
+  }
+ ]
+}

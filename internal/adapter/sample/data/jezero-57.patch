@@ -1,0 +1,43 @@
+diff --git a/packages/proof/src/verify.zig b/packages/proof/src/verify.zig
+index 6e1f0b2..d4c8a90 100644
+--- a/packages/proof/src/verify.zig
++++ b/packages/proof/src/verify.zig
+@@ -30,16 +30,17 @@ pub const Error = error{ BadNode, WrongRoot, TooDeep };
+ 
+ /// Walks a proof from the leaf to the root. Reads the nodes in place.
+-pub fn verify(allocator: std.mem.Allocator, root: Felt, key: Felt, nodes: []const Node) Error!?Felt {
+-    const owned = try allocator.dupe(Node, nodes);
+-    defer allocator.free(owned);
++pub fn verify(root: Felt, key: Felt, nodes: []align(1) const Node) Error!?Felt {
+     if (nodes.len > max_depth) return error.TooDeep;
+     var expected = root;
+     var depth: u8 = 0;
+-    for (owned) |node| {
++    for (nodes) |*node| {
+         if (!node.hash().eql(expected)) return error.BadNode;
+-        switch (node) {
++        switch (node.*) {
+             .binary => |b| {
+                 expected = if (key.bit(251 - depth)) b.right else b.left;
+                 depth += 1;
+             },
+diff --git a/bindings/ts/src/proof.ts b/bindings/ts/src/proof.ts
+index aa10f3e..0b7cc21 100644
+--- a/bindings/ts/src/proof.ts
++++ b/bindings/ts/src/proof.ts
+@@ -12,11 +12,11 @@ import { core, type Pointer } from "./core";
+ 
+ /** Checks that `value` was stored under `key` in the state with this root. */
+ export function verifyStorage(root: Felt, key: Felt, proof: ProofNode[]): Felt | null {
+-  const bytes = encodeProof(proof);
+-  const copy = new Uint8Array(bytes);
+-  const at = core.alloc(copy.length);
+-  core.memory.set(copy, at);
+-  const status = core.verify(root.ptr, key.ptr, at, proof.length);
++  const at = core.alloc(proofSize(proof));
++  encodeProofInto(core.memory, at, proof);
++  const status = core.verify(root.ptr, key.ptr, at, proof.length);
++  core.free(at);
+   if (status === Status.WrongRoot) throw new ProofError("the proof is for another root");
+   return status === Status.Absent ? null : core.result();
+ }

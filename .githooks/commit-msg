@@ -1,0 +1,10 @@
+#!/bin/sh
+# The first line says what the commit does: at most 72 characters, no full stop.
+first=$(sed -n 1p "$1")
+second=$(sed -n 2p "$1")
+case $first in Merge*|Revert*|fixup!*|squash!*) exit 0 ;; esac
+fail() { echo "commit-msg: $1" >&2; exit 1; }
+[ -n "$first" ] || fail "the first line is empty"
+[ "${#first}" -le 72 ] || fail "the first line has ${#first} characters, more than 72"
+case $first in *.) fail "the first line ends with a full stop" ;; esac
+case $second in ''|'#'*) ;; *) fail "leave the second line empty" ;; esac
